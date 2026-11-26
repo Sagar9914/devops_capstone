@@ -6,3 +6,9 @@ __pycache__/
 .coverage
 .idea/
 .vscode/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
