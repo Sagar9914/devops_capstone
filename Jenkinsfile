@@ -6,39 +6,47 @@ pipeline {
         stage('Environment Check') {
             steps {
                 echo 'Checking Jenkins environment'
+                bat '''
+                    python --version
+                    python -m pip --version
+                    git --version
+                    docker --version
+                '''
+            }
+        }
 
-                script {
-                    if (isUnix()) {
-                        sh '''
-                            echo "Operating System:"
-                            uname -a
+        stage('Install Dependencies') {
+            steps {
+                bat '''
+                    python -m pip install -r requirements.txt
+                '''
+            }
+        }
 
-                            echo "Python:"
-                            python3 --version || true
+        stage('Run Unit Tests') {
+            steps {
+                bat '''
+                    python -m unittest discover -s tests -v
+                '''
+            }
+        }
 
-                            echo "Git:"
-                            git --version || true
-
-                            echo "Docker:"
-                            docker --version || true
-                        '''
-                    } else {
-                        bat '''
-                            echo Operating System:
-                            ver
-
-                            echo Python:
-                            python --version
-
-                            echo Git:
-                            git --version
-
-                            echo Docker:
-                            docker --version
-                        '''
-                    }
-                }
+        stage('Build Docker Image') {
+            steps {
+                bat '''
+                    docker build -t devops-capstone-jenkins .
+                '''
             }
         }
     }
+
+    post {
+        success {
+            echo 'CI Pipeline completed successfully!'
+        }
+        failure {
+            echo 'CI Pipeline failed. Check the Console Output.'
+        }
+    }
 }
+
